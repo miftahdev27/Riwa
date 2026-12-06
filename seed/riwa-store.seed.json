@@ -1,0 +1,1353 @@
+{
+  "settings": {
+    "storeName": "RIWA",
+    "tagline": "Winter clothing and everyday essentials, Bangladesh",
+    "logoStyle": "monogram",
+    "logoImage": "",
+    "logoTextMode": "text",
+    "logoTextImage": "",
+    "supportEmail": "",
+    "supportPhone": "",
+    "whatsapp": "",
+    "address": "",
+    "social": [
+      {
+        "id": "facebook",
+        "label": "Facebook",
+        "url": "",
+        "visible": false
+      },
+      {
+        "id": "instagram",
+        "label": "Instagram",
+        "url": "",
+        "visible": false
+      }
+    ],
+    "currencyCode": "BDT",
+    "currencySymbol": "৳",
+    "phonePattern": "^(?:\\+?88)?01[3-9]\\d{8}$",
+    "productsPerPage": 12,
+    "lowStockThreshold": 5,
+    "announcement": {
+      "visible": false,
+      "text": "",
+      "href": "",
+      "linkLabel": ""
+    },
+    "accountEnabled": false,
+    "marketing": {
+      "metaPixelEnabled": false,
+      "metaPixelId": ""
+    }
+  },
+  "categories": [
+    {
+      "parentId": null,
+      "slug": "punjabi",
+      "image": "/images/products/punjabi-1.webp",
+      "visible": true,
+      "sortOrder": 0,
+      "id": "punjabi",
+      "name": "Punjabi",
+      "description": "Considered Punjabi for winter mornings, Jumu'ah and festive days."
+    },
+    {
+      "parentId": null,
+      "slug": "sweatshirts",
+      "image": "/images/products/sweatshirts-1.webp",
+      "visible": true,
+      "sortOrder": 1,
+      "id": "sweatshirts",
+      "name": "Sweatshirts",
+      "description": "Soft crewnecks and pullovers for cooler days."
+    },
+    {
+      "parentId": null,
+      "slug": "boxy-t-shirts",
+      "image": "/images/products/boxy-t-shirts-1.webp",
+      "visible": true,
+      "sortOrder": 2,
+      "id": "boxy-t-shirts",
+      "name": "Boxy T-shirts",
+      "description": "Heavier tees in a relaxed, boxy cut that layer well."
+    },
+    {
+      "parentId": null,
+      "slug": "jackets",
+      "image": "/images/products/jackets-1.webp",
+      "visible": true,
+      "sortOrder": 3,
+      "id": "jackets",
+      "name": "Jackets",
+      "description": "Outer layers from light windbreakers to quilted puffers."
+    },
+    {
+      "parentId": null,
+      "slug": "trousers",
+      "image": "/images/products/trousers-1.webp",
+      "visible": true,
+      "sortOrder": 4,
+      "id": "trousers",
+      "name": "Trousers",
+      "description": "Everyday trousers, from chinos to fleece joggers."
+    },
+    {
+      "parentId": null,
+      "slug": "hoodies",
+      "image": "/images/products/hoodies-1.webp",
+      "visible": true,
+      "sortOrder": 5,
+      "id": "hoodies",
+      "name": "Hoodies",
+      "description": "Fleece hoodies and zip-ups in a range of weights."
+    },
+    {
+      "parentId": null,
+      "slug": "gadgets",
+      "image": "/images/products/gadgets-1.webp",
+      "visible": true,
+      "sortOrder": 6,
+      "id": "gadgets",
+      "name": "Gadgets",
+      "description": "Small everyday tech: audio, wearables and power."
+    },
+    {
+      "parentId": "gadgets",
+      "slug": "audio",
+      "image": "/images/products/gadgets-1.webp",
+      "visible": true,
+      "sortOrder": 7,
+      "id": "audio",
+      "name": "Audio",
+      "description": "Earbuds and neckbands."
+    },
+    {
+      "parentId": "gadgets",
+      "slug": "wearables",
+      "image": "/images/products/gadgets-1.webp",
+      "visible": true,
+      "sortOrder": 8,
+      "id": "wearables",
+      "name": "Wearables",
+      "description": "Smartwatches and fitness bands."
+    },
+    {
+      "parentId": null,
+      "slug": "islamic-essentials",
+      "image": "/images/products/islamic-essentials-1.webp",
+      "visible": true,
+      "sortOrder": 9,
+      "id": "islamic-essentials",
+      "name": "Islamic Essentials",
+      "description": "Everyday essentials for prayer and reflection."
+    },
+    {
+      "parentId": null,
+      "slug": "attar",
+      "image": "/images/products/attar-1.webp",
+      "visible": true,
+      "sortOrder": 10,
+      "id": "attar",
+      "name": "Attar",
+      "description": "Concentrated perfume oils in small bottles."
+    }
+  ],
+  "attributes": [
+    {
+      "id": "size",
+      "name": "Size",
+      "type": "select",
+      "filterable": true,
+      "values": [
+        {
+          "value": "S"
+        },
+        {
+          "value": "M"
+        },
+        {
+          "value": "L"
+        },
+        {
+          "value": "XL"
+        },
+        {
+          "value": "XXL"
+        },
+        {
+          "value": "28"
+        },
+        {
+          "value": "30"
+        },
+        {
+          "value": "32"
+        },
+        {
+          "value": "34"
+        },
+        {
+          "value": "36"
+        }
+      ]
+    },
+    {
+      "id": "color",
+      "name": "Color",
+      "type": "color",
+      "filterable": true,
+      "values": [
+        {
+          "value": "Black",
+          "swatch": "#1c1917"
+        },
+        {
+          "value": "Off White",
+          "swatch": "#f2ede4"
+        },
+        {
+          "value": "Sand",
+          "swatch": "#d8c3a5"
+        },
+        {
+          "value": "Olive",
+          "swatch": "#6b6a45"
+        },
+        {
+          "value": "Navy",
+          "swatch": "#1f2a44"
+        },
+        {
+          "value": "Charcoal",
+          "swatch": "#3b3b3b"
+        },
+        {
+          "value": "Camel",
+          "swatch": "#b98a58"
+        },
+        {
+          "value": "Maroon",
+          "swatch": "#6d2230"
+        },
+        {
+          "value": "Forest",
+          "swatch": "#2f4a3a"
+        },
+        {
+          "value": "Stone",
+          "swatch": "#a8a29e"
+        },
+        {
+          "value": "Espresso",
+          "swatch": "#3e2c23"
+        },
+        {
+          "value": "Grey",
+          "swatch": "#9ca3af"
+        },
+        {
+          "value": "Cream",
+          "swatch": "#efe4cf"
+        },
+        {
+          "value": "Brown",
+          "swatch": "#6f4e37"
+        }
+      ]
+    },
+    {
+      "id": "material",
+      "name": "Material",
+      "type": "select",
+      "filterable": true,
+      "values": [
+        {
+          "value": "Cotton"
+        },
+        {
+          "value": "Cotton blend"
+        },
+        {
+          "value": "Fleece"
+        },
+        {
+          "value": "Wool blend"
+        },
+        {
+          "value": "Corduroy"
+        },
+        {
+          "value": "Linen blend"
+        },
+        {
+          "value": "Polyester"
+        },
+        {
+          "value": "Denim"
+        },
+        {
+          "value": "Wood"
+        },
+        {
+          "value": "Glass"
+        },
+        {
+          "value": "Mixed"
+        }
+      ]
+    },
+    {
+      "id": "fabric",
+      "name": "Fabric",
+      "type": "select",
+      "filterable": false,
+      "values": [
+        {
+          "value": "Jersey"
+        },
+        {
+          "value": "Terry"
+        },
+        {
+          "value": "Waffle"
+        },
+        {
+          "value": "Twill"
+        },
+        {
+          "value": "Quilted"
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "name": "Fit",
+      "type": "select",
+      "filterable": true,
+      "values": [
+        {
+          "value": "Regular"
+        },
+        {
+          "value": "Relaxed"
+        },
+        {
+          "value": "Boxy"
+        },
+        {
+          "value": "Slim"
+        },
+        {
+          "value": "Oversized"
+        }
+      ]
+    },
+    {
+      "id": "volume",
+      "name": "Fragrance volume",
+      "type": "select",
+      "filterable": true,
+      "values": [
+        {
+          "value": "3ml"
+        },
+        {
+          "value": "6ml"
+        },
+        {
+          "value": "12ml"
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "name": "Model",
+      "type": "select",
+      "filterable": true,
+      "values": [
+        {
+          "value": "10000mAh"
+        },
+        {
+          "value": "20000mAh"
+        },
+        {
+          "value": "Standard"
+        }
+      ]
+    }
+  ],
+  "shipping": {
+    "zones": [
+      {
+        "id": "inside_dhaka",
+        "label": "Inside Dhaka",
+        "charge": 70,
+        "freeAbove": null,
+        "note": ""
+      },
+      {
+        "id": "outside_dhaka",
+        "label": "Outside Dhaka",
+        "charge": 130,
+        "freeAbove": null,
+        "note": ""
+      }
+    ],
+    "rules": []
+  },
+  "payment": [
+    {
+      "id": "cod",
+      "label": "Cash on Delivery",
+      "description": "Pay in cash when your order is delivered.",
+      "enabled": true,
+      "available": true
+    },
+    {
+      "id": "bkash",
+      "label": "bKash",
+      "description": "Future integration. Not active.",
+      "enabled": false,
+      "available": false
+    },
+    {
+      "id": "nagad",
+      "label": "Nagad",
+      "description": "Future integration. Not active.",
+      "enabled": false,
+      "available": false
+    }
+  ],
+  "coupons": [
+    {
+      "id": "c1",
+      "code": "WELCOME10",
+      "type": "percent",
+      "value": 10,
+      "minSpend": 1500,
+      "maxDiscount": 500,
+      "startsAt": null,
+      "endsAt": null,
+      "usageLimit": null,
+      "used": 0,
+      "productIds": [],
+      "categoryIds": [],
+      "freeShipping": false,
+      "active": true
+    },
+    {
+      "id": "c2",
+      "code": "SAVE200",
+      "type": "fixed",
+      "value": 200,
+      "minSpend": 2500,
+      "maxDiscount": null,
+      "startsAt": null,
+      "endsAt": null,
+      "usageLimit": null,
+      "used": 0,
+      "productIds": [],
+      "categoryIds": [],
+      "freeShipping": false,
+      "active": true
+    },
+    {
+      "id": "c3",
+      "code": "FREESHIP",
+      "type": "fixed",
+      "value": 0,
+      "minSpend": 3000,
+      "maxDiscount": null,
+      "startsAt": null,
+      "endsAt": null,
+      "usageLimit": null,
+      "used": 0,
+      "productIds": [],
+      "categoryIds": [],
+      "freeShipping": true,
+      "active": true
+    }
+  ],
+  "homepage": [
+    {
+      "id": "hero",
+      "visible": true,
+      "type": "hero",
+      "eyebrow": "Winter collection",
+      "title": "Winter, considered.",
+      "subtitle": "Jackets, hoodies, sweatshirts and Punjabi for the cooler months.",
+      "image": "/images/editorial/hero-winter.webp",
+      "ctaLabel": "Shop jackets",
+      "ctaHref": "/category/jackets",
+      "secondaryLabel": "View all offers",
+      "secondaryHref": "/offers"
+    },
+    {
+      "id": "tiles",
+      "visible": true,
+      "type": "tiles",
+      "title": "The winter wardrobe",
+      "subtitle": "Start with the layers you will reach for first.",
+      "items": [
+        {
+          "title": "Jackets",
+          "subtitle": "",
+          "image": "/images/products/jackets-2.webp",
+          "href": "/category/jackets"
+        },
+        {
+          "title": "Hoodies",
+          "subtitle": "",
+          "image": "/images/products/hoodies-2.webp",
+          "href": "/category/hoodies"
+        },
+        {
+          "title": "Sweatshirts",
+          "subtitle": "",
+          "image": "/images/products/sweatshirts-2.webp",
+          "href": "/category/sweatshirts"
+        },
+        {
+          "title": "Punjabi",
+          "subtitle": "",
+          "image": "/images/products/punjabi-2.webp",
+          "href": "/category/punjabi"
+        }
+      ]
+    },
+    {
+      "id": "categories",
+      "visible": true,
+      "type": "categories",
+      "title": "Shop by category",
+      "subtitle": "",
+      "categoryIds": [
+        "punjabi",
+        "sweatshirts",
+        "boxy-t-shirts",
+        "jackets",
+        "trousers",
+        "hoodies",
+        "gadgets",
+        "islamic-essentials",
+        "attar"
+      ]
+    },
+    {
+      "id": "punjabi-edit",
+      "visible": true,
+      "type": "collection",
+      "title": "The Punjabi edit",
+      "subtitle": "From everyday cotton to winter wool-blend.",
+      "productIds": [
+        "p-001",
+        "p-002",
+        "p-003",
+        "p-004"
+      ],
+      "ctaLabel": "View all Punjabi",
+      "ctaHref": "/category/punjabi"
+    },
+    {
+      "id": "promo",
+      "visible": true,
+      "type": "promos",
+      "title": "",
+      "subtitle": "",
+      "items": [
+        {
+          "title": "Outerwear",
+          "subtitle": "Quilted, corduroy and windproof layers.",
+          "image": "/images/editorial/banner-coat.webp",
+          "href": "/category/jackets",
+          "ctaLabel": "Shop jackets"
+        },
+        {
+          "title": "Offers",
+          "subtitle": "Products currently reduced.",
+          "image": "/images/editorial/banner-fur.webp",
+          "href": "/offers",
+          "ctaLabel": "See offers"
+        }
+      ]
+    },
+    {
+      "id": "featured",
+      "visible": true,
+      "type": "rail",
+      "title": "Featured",
+      "subtitle": "Selected by RIWA.",
+      "source": "featured",
+      "limit": 8,
+      "ctaLabel": "Browse everything",
+      "ctaHref": "/search"
+    },
+    {
+      "id": "winter-essentials",
+      "visible": true,
+      "type": "collection",
+      "title": "Winter essentials",
+      "subtitle": "Hoodies, sweatshirts and jackets, picked to layer.",
+      "productIds": [
+        "p-030",
+        "p-031",
+        "p-008",
+        "p-009",
+        "p-019",
+        "p-020"
+      ],
+      "ctaLabel": "Shop hoodies",
+      "ctaHref": "/category/hoodies"
+    },
+    {
+      "id": "new",
+      "visible": true,
+      "type": "rail",
+      "title": "New arrivals",
+      "subtitle": "",
+      "source": "newest",
+      "limit": 8,
+      "ctaLabel": "View new in",
+      "ctaHref": "/search?sort=newest"
+    },
+    {
+      "id": "services",
+      "visible": true,
+      "type": "services",
+      "title": "",
+      "subtitle": "",
+      "items": [
+        {
+          "title": "Cash on Delivery",
+          "text": "Pay when your order arrives."
+        },
+        {
+          "title": "Delivery across Bangladesh",
+          "text": "Inside and outside Dhaka."
+        },
+        {
+          "title": "Returns policy",
+          "text": "Read our returns terms before you order."
+        },
+        {
+          "title": "Support",
+          "text": "Questions? Reach us from the contact page."
+        }
+      ]
+    },
+    {
+      "id": "newsletter",
+      "type": "newsletter",
+      "visible": false,
+      "title": "Stay in touch",
+      "subtitle": "Be first to hear about new arrivals.",
+      "ctaLabel": "Subscribe"
+    }
+  ],
+  "navigation": {
+    "header": [
+      {
+        "id": "n1",
+        "label": "New in",
+        "href": "/search?sort=newest",
+        "visible": true
+      },
+      {
+        "id": "n2",
+        "label": "Punjabi",
+        "href": "/category/punjabi",
+        "visible": true
+      },
+      {
+        "id": "n3",
+        "label": "Winter wear",
+        "href": "/category/jackets",
+        "visible": true,
+        "children": [
+          {
+            "id": "n3a",
+            "label": "Jackets",
+            "href": "/category/jackets",
+            "visible": true
+          },
+          {
+            "id": "n3b",
+            "label": "Hoodies",
+            "href": "/category/hoodies",
+            "visible": true
+          },
+          {
+            "id": "n3c",
+            "label": "Sweatshirts",
+            "href": "/category/sweatshirts",
+            "visible": true
+          },
+          {
+            "id": "n3d",
+            "label": "Trousers",
+            "href": "/category/trousers",
+            "visible": true
+          },
+          {
+            "id": "n3e",
+            "label": "Boxy T-shirts",
+            "href": "/category/boxy-t-shirts",
+            "visible": true
+          }
+        ]
+      },
+      {
+        "id": "n4",
+        "label": "Gadgets",
+        "href": "/category/gadgets",
+        "visible": true
+      },
+      {
+        "id": "n5",
+        "label": "Islamic Essentials",
+        "href": "/category/islamic-essentials",
+        "visible": true
+      },
+      {
+        "id": "n6",
+        "label": "Attar",
+        "href": "/category/attar",
+        "visible": true
+      },
+      {
+        "id": "n7",
+        "label": "Offers",
+        "href": "/offers",
+        "visible": true
+      }
+    ],
+    "footer": [
+      {
+        "id": "f1",
+        "title": "Shop",
+        "links": [
+          {
+            "id": "f1a",
+            "label": "All products",
+            "href": "/search",
+            "visible": true
+          },
+          {
+            "id": "f1b",
+            "label": "Offers",
+            "href": "/offers",
+            "visible": true
+          },
+          {
+            "id": "f1c",
+            "label": "Punjabi",
+            "href": "/category/punjabi",
+            "visible": true
+          },
+          {
+            "id": "f1d",
+            "label": "Jackets",
+            "href": "/category/jackets",
+            "visible": true
+          }
+        ]
+      },
+      {
+        "id": "f2",
+        "title": "Help",
+        "links": [
+          {
+            "id": "f2a",
+            "label": "Shipping",
+            "href": "/policies/shipping",
+            "visible": true
+          },
+          {
+            "id": "f2b",
+            "label": "Returns",
+            "href": "/policies/returns",
+            "visible": true
+          },
+          {
+            "id": "f2c",
+            "label": "Contact",
+            "href": "/contact",
+            "visible": true
+          }
+        ]
+      },
+      {
+        "id": "f3",
+        "title": "Company",
+        "links": [
+          {
+            "id": "f3a",
+            "label": "About RIWA",
+            "href": "/about",
+            "visible": true
+          },
+          {
+            "id": "f3b",
+            "label": "Privacy",
+            "href": "/policies/privacy",
+            "visible": true
+          },
+          {
+            "id": "f3c",
+            "label": "Terms",
+            "href": "/policies/terms",
+            "visible": true
+          }
+        ]
+      }
+    ]
+  },
+  "pages": [
+    {
+      "id": "pg-about",
+      "slug": "about",
+      "title": "About RIWA",
+      "status": "published",
+      "seo": {
+        "title": "About RIWA",
+        "description": "About the RIWA store."
+      },
+      "body": "RIWA is a clothing and lifestyle store in Bangladesh.\n\n## What we sell\nExplore Punjabi, sweatshirts, boxy T-shirts, jackets, trousers and hoodies, alongside gadgets, Islamic essentials and attar."
+    },
+    {
+      "id": "pg-contact",
+      "slug": "contact",
+      "title": "Contact",
+      "status": "published",
+      "seo": {
+        "title": "Contact RIWA",
+        "description": "Contact the RIWA team."
+      },
+      "body": "Questions about an order or a product? Keep your order number available when contacting RIWA so the team can help you more quickly."
+    },
+    {
+      "id": "pg-shipping",
+      "slug": "shipping",
+      "title": "Shipping policy",
+      "status": "published",
+      "seo": {
+        "title": "Shipping policy",
+        "description": "Delivery charges and areas."
+      },
+      "body": "## Delivery areas\nRIWA currently offers delivery inside Dhaka and outside Dhaka. The delivery charge for your selected zone is shown during checkout before you place an order.\n\n## Payment\nCash on Delivery is available for orders placed through this store."
+    },
+    {
+      "id": "pg-returns",
+      "slug": "returns",
+      "title": "Returns policy",
+      "status": "published",
+      "seo": {
+        "title": "Returns policy",
+        "description": "How returns work."
+      },
+      "body": "## Returns\nFor a damaged, incorrect or missing item, contact RIWA with your order number and clear details of the issue. The store owner should review the applicable return window and conditions before launch."
+    },
+    {
+      "id": "pg-privacy",
+      "slug": "privacy",
+      "title": "Privacy policy",
+      "status": "published",
+      "seo": {
+        "title": "Privacy policy",
+        "description": "How we handle your data."
+      },
+      "body": "## Information collected\nCheckout collects the name, mobile number, delivery address and optional email needed to process an order.\n\n## Browser storage and orders\nThe cart and wishlist are kept in the visitor's browser. Order details are stored in the RIWA store database. If Meta Pixel is enabled, website interaction and purchase events may also be shared with Meta."
+    },
+    {
+      "id": "pg-terms",
+      "slug": "terms",
+      "title": "Terms & conditions",
+      "status": "published",
+      "seo": {
+        "title": "Terms & conditions",
+        "description": "Terms of use."
+      },
+      "body": "## Orders\nPlacing an order submits a request to purchase the selected products. RIWA may contact the customer to confirm order or delivery details before dispatch. Please review the store contact, delivery, cancellation and return terms before placing an order."
+    }
+  ],
+  "media": [
+    {
+      "id": "m-p-001",
+      "url": "/images/products/punjabi-1.webp",
+      "alt": "Classic Cotton Punjabi – view 1",
+      "folder": "punjabi",
+      "tags": [
+        "punjabi",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-002",
+      "url": "/images/products/punjabi-2.webp",
+      "alt": "Embroidered Collar Punjabi – view 1",
+      "folder": "punjabi",
+      "tags": [
+        "punjabi",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-003",
+      "url": "/images/products/punjabi-3.webp",
+      "alt": "Winter Wool-Blend Punjabi – view 1",
+      "folder": "punjabi",
+      "tags": [
+        "punjabi",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-004",
+      "url": "/images/products/punjabi-4.webp",
+      "alt": "Jacquard Festive Punjabi – view 1",
+      "folder": "punjabi",
+      "tags": [
+        "punjabi",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-005",
+      "url": "/images/products/punjabi-5.webp",
+      "alt": "Linen Blend Punjabi – view 1",
+      "folder": "punjabi",
+      "tags": [
+        "punjabi",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-006",
+      "url": "/images/products/punjabi-6.webp",
+      "alt": "Velvet Trim Punjabi – view 1",
+      "folder": "punjabi",
+      "tags": [
+        "punjabi",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-007",
+      "url": "/images/products/punjabi-7.webp",
+      "alt": "Mandarin Collar Punjabi – view 1",
+      "folder": "punjabi",
+      "tags": [
+        "punjabi",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-008",
+      "url": "/images/products/sweatshirts-1.webp",
+      "alt": "Fleece Crewneck Sweatshirt – view 1",
+      "folder": "sweatshirts",
+      "tags": [
+        "sweatshirts",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-009",
+      "url": "/images/products/sweatshirts-2.webp",
+      "alt": "Heavyweight Terry Sweatshirt – view 1",
+      "folder": "sweatshirts",
+      "tags": [
+        "sweatshirts",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-010",
+      "url": "/images/products/sweatshirts-3.webp",
+      "alt": "Half-Zip Pullover – view 1",
+      "folder": "sweatshirts",
+      "tags": [
+        "sweatshirts",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-011",
+      "url": "/images/products/sweatshirts-4.webp",
+      "alt": "Waffle Knit Sweatshirt – view 1",
+      "folder": "sweatshirts",
+      "tags": [
+        "sweatshirts",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-012",
+      "url": "/images/products/sweatshirts-5.webp",
+      "alt": "Quarter Zip Textured Pullover – view 1",
+      "folder": "sweatshirts",
+      "tags": [
+        "sweatshirts",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-013",
+      "url": "/images/products/sweatshirts-6.webp",
+      "alt": "Essential Raglan Sweatshirt – view 1",
+      "folder": "sweatshirts",
+      "tags": [
+        "sweatshirts",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-014",
+      "url": "/images/products/boxy-t-shirts-1.webp",
+      "alt": "Heavy Cotton Boxy Tee – view 1",
+      "folder": "boxy-t-shirts",
+      "tags": [
+        "boxy-t-shirts"
+      ]
+    },
+    {
+      "id": "m-p-015",
+      "url": "/images/products/boxy-t-shirts-2.webp",
+      "alt": "Drop Shoulder Tee – view 1",
+      "folder": "boxy-t-shirts",
+      "tags": [
+        "boxy-t-shirts"
+      ]
+    },
+    {
+      "id": "m-p-016",
+      "url": "/images/products/boxy-t-shirts-3.webp",
+      "alt": "Pocket Boxy Tee – view 1",
+      "folder": "boxy-t-shirts",
+      "tags": [
+        "boxy-t-shirts"
+      ]
+    },
+    {
+      "id": "m-p-017",
+      "url": "/images/products/boxy-t-shirts-4.webp",
+      "alt": "Waffle Boxy Tee – view 1",
+      "folder": "boxy-t-shirts",
+      "tags": [
+        "boxy-t-shirts"
+      ]
+    },
+    {
+      "id": "m-p-018",
+      "url": "/images/products/boxy-t-shirts-5.webp",
+      "alt": "Mock Neck Boxy Tee – view 1",
+      "folder": "boxy-t-shirts",
+      "tags": [
+        "boxy-t-shirts"
+      ]
+    },
+    {
+      "id": "m-p-019",
+      "url": "/images/products/jackets-1.webp",
+      "alt": "Quilted Puffer Jacket – view 1",
+      "folder": "jackets",
+      "tags": [
+        "jackets",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-020",
+      "url": "/images/products/jackets-2.webp",
+      "alt": "Corduroy Chore Jacket – view 1",
+      "folder": "jackets",
+      "tags": [
+        "jackets",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-021",
+      "url": "/images/products/jackets-3.webp",
+      "alt": "Classic Bomber Jacket – view 1",
+      "folder": "jackets",
+      "tags": [
+        "jackets",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-022",
+      "url": "/images/products/jackets-4.webp",
+      "alt": "Water-Resistant Windbreaker – view 1",
+      "folder": "jackets",
+      "tags": [
+        "jackets",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-023",
+      "url": "/images/products/jackets-5.webp",
+      "alt": "Fleece-Lined Denim Jacket – view 1",
+      "folder": "jackets",
+      "tags": [
+        "jackets",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-024",
+      "url": "/images/products/jackets-6.webp",
+      "alt": "Sherpa Collar Trucker Jacket – view 1",
+      "folder": "jackets",
+      "tags": [
+        "jackets",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-025",
+      "url": "/images/products/trousers-1.webp",
+      "alt": "Straight Fit Chinos – view 1",
+      "folder": "trousers",
+      "tags": [
+        "trousers"
+      ]
+    },
+    {
+      "id": "m-p-026",
+      "url": "/images/products/trousers-2.webp",
+      "alt": "Corduroy Trousers – view 1",
+      "folder": "trousers",
+      "tags": [
+        "trousers"
+      ]
+    },
+    {
+      "id": "m-p-027",
+      "url": "/images/products/trousers-3.webp",
+      "alt": "Wide Leg Pleated Trousers – view 1",
+      "folder": "trousers",
+      "tags": [
+        "trousers"
+      ]
+    },
+    {
+      "id": "m-p-028",
+      "url": "/images/products/trousers-4.webp",
+      "alt": "Fleece Joggers – view 1",
+      "folder": "trousers",
+      "tags": [
+        "trousers"
+      ]
+    },
+    {
+      "id": "m-p-029",
+      "url": "/images/products/trousers-5.webp",
+      "alt": "Utility Cargo Trousers – view 1",
+      "folder": "trousers",
+      "tags": [
+        "trousers"
+      ]
+    },
+    {
+      "id": "m-p-030",
+      "url": "/images/products/hoodies-1.webp",
+      "alt": "Heavyweight Pullover Hoodie – view 1",
+      "folder": "hoodies",
+      "tags": [
+        "hoodies",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-031",
+      "url": "/images/products/hoodies-2.webp",
+      "alt": "Classic Zip-Up Hoodie – view 1",
+      "folder": "hoodies",
+      "tags": [
+        "hoodies",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-032",
+      "url": "/images/products/hoodies-3.webp",
+      "alt": "Oversized Fleece Hoodie – view 1",
+      "folder": "hoodies",
+      "tags": [
+        "hoodies",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-033",
+      "url": "/images/products/hoodies-4.webp",
+      "alt": "Essential Hoodie – view 1",
+      "folder": "hoodies",
+      "tags": [
+        "hoodies",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-034",
+      "url": "/images/products/hoodies-5.webp",
+      "alt": "Sherpa Lined Hoodie – view 1",
+      "folder": "hoodies",
+      "tags": [
+        "hoodies",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-035",
+      "url": "/images/products/hoodies-6.webp",
+      "alt": "Washed Cotton Hoodie – view 1",
+      "folder": "hoodies",
+      "tags": [
+        "hoodies",
+        "winter"
+      ]
+    },
+    {
+      "id": "m-p-036",
+      "url": "/images/products/gadgets-1.webp",
+      "alt": "Wireless Earbuds – view 1",
+      "folder": "audio",
+      "tags": [
+        "gadgets"
+      ]
+    },
+    {
+      "id": "m-p-037",
+      "url": "/images/products/gadgets-2.webp",
+      "alt": "Bluetooth Neckband – view 1",
+      "folder": "audio",
+      "tags": [
+        "gadgets"
+      ]
+    },
+    {
+      "id": "m-p-038",
+      "url": "/images/products/gadgets-3.webp",
+      "alt": "Smartwatch – view 1",
+      "folder": "wearables",
+      "tags": [
+        "gadgets"
+      ]
+    },
+    {
+      "id": "m-p-039",
+      "url": "/images/products/gadgets-4.webp",
+      "alt": "Fitness Band – view 1",
+      "folder": "wearables",
+      "tags": [
+        "gadgets"
+      ]
+    },
+    {
+      "id": "m-p-040",
+      "url": "/images/products/gadgets-5.webp",
+      "alt": "Power Bank – view 1",
+      "folder": "gadgets",
+      "tags": [
+        "gadgets"
+      ]
+    },
+    {
+      "id": "m-p-041",
+      "url": "/images/products/gadgets-6.webp",
+      "alt": "Rechargeable Hand Warmer – view 1",
+      "folder": "gadgets",
+      "tags": [
+        "gadgets"
+      ]
+    },
+    {
+      "id": "m-p-042",
+      "url": "/images/products/islamic-essentials-1.webp",
+      "alt": "Wooden Tasbih – view 1",
+      "folder": "islamic-essentials",
+      "tags": [
+        "islamic-essentials"
+      ]
+    },
+    {
+      "id": "m-p-043",
+      "url": "/images/products/islamic-essentials-2.webp",
+      "alt": "Foldable Quran Rehal – view 1",
+      "folder": "islamic-essentials",
+      "tags": [
+        "islamic-essentials"
+      ]
+    },
+    {
+      "id": "m-p-044",
+      "url": "/images/products/islamic-essentials-3.webp",
+      "alt": "Padded Prayer Mat – view 1",
+      "folder": "islamic-essentials",
+      "tags": [
+        "islamic-essentials"
+      ]
+    },
+    {
+      "id": "m-p-045",
+      "url": "/images/products/islamic-essentials-4.webp",
+      "alt": "Digital Tasbih Ring – view 1",
+      "folder": "islamic-essentials",
+      "tags": [
+        "islamic-essentials"
+      ]
+    },
+    {
+      "id": "m-p-046",
+      "url": "/images/products/islamic-essentials-5.webp",
+      "alt": "Knitted Prayer Cap – view 1",
+      "folder": "islamic-essentials",
+      "tags": [
+        "islamic-essentials"
+      ]
+    },
+    {
+      "id": "m-p-047",
+      "url": "/images/products/attar-1.webp",
+      "alt": "Oud Attar – view 1",
+      "folder": "attar",
+      "tags": [
+        "attar"
+      ]
+    },
+    {
+      "id": "m-p-048",
+      "url": "/images/products/attar-2.webp",
+      "alt": "Rose Attar – view 1",
+      "folder": "attar",
+      "tags": [
+        "attar"
+      ]
+    },
+    {
+      "id": "m-p-049",
+      "url": "/images/products/attar-3.webp",
+      "alt": "White Musk Attar – view 1",
+      "folder": "attar",
+      "tags": [
+        "attar"
+      ]
+    },
+    {
+      "id": "m-p-050",
+      "url": "/images/products/attar-4.webp",
+      "alt": "Sandalwood Attar – view 1",
+      "folder": "attar",
+      "tags": [
+        "attar"
+      ]
+    }
+  ],
+  "reviews": []
+}
