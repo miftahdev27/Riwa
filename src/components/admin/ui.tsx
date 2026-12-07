@@ -114,15 +114,27 @@ export function AutoSaveTextField({ label, value, onSave, hint, debounce = 800 }
   const [editing, setEditing] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pending = useRef<string | null>(null);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  // The cleanup below runs on unmount, so it must see the newest props, not the first render's.
+  const latest = useRef({ value, onSave });
+  useEffect(() => { latest.current = { value, onSave }; }, [value, onSave]);
   if (!editing && seen !== value) { setSeen(value); setDraft(value); }
-  function flush() {
+  // Send whatever is still waiting in the debounce window. Called on blur, on page hide and on
+  // unmount (navigating to another admin screen used to drop the last ~0.8 s of typing).
+  function sendPending() {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     const next = pending.current;
-    if (next === null) return;
     pending.current = null;
-    setSeen(next);
-    if (next !== value) onSave(next);
+    if (next !== null && next !== latest.current.value) latest.current.onSave(next);
+    return next;
+  }
+  useEffect(() => {
+    const hide = () => { sendPending(); };
+    window.addEventListener("pagehide", hide);
+    return () => { window.removeEventListener("pagehide", hide); sendPending(); };
+  }, []);
+  function flush() {
+    const next = sendPending();
+    if (next !== null) setSeen(next);
   }
   function change(text: string) {
     setDraft(text);

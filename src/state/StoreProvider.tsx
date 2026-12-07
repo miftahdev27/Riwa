@@ -37,22 +37,49 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Catalogue version last downloaded, so a returning tab can check a ~30-byte endpoint
   // instead of downloading the whole catalogue again.
   const versionRef = useRef<string | null>(null);
+  // Which catalogue (storefront vs admin) the current `data` belongs to.
+  const loadedScope = useRef<"public" | "admin" | null>(null);
   // Returning from Admin can start two catalogue reads (the path change and the refresh event).
   // Only the newest read may apply its result, so an older cached response cannot overwrite it.
   const loadSeq = useRef(0);
   useEffect(() => { dataRef.current = data; }, [data]);
 
-  const loadStore = useCallback(async (force = false) => {
+  /** Current catalogue version, cheap enough to ask before every storefront read. */
+  const readPublicVersion = useCallback(async (): Promise<string | null> => {
+    try {
+      const response = await fetch("/api/store/version", { cache: "no-store" });
+      if (!response.ok) return null;
+      const body = await response.json() as { version?: string | null };
+      return typeof body.version === "string" && body.version ? body.version : null;
+    } catch { return null; }
+  }, []);
+
+  const loadStore = useCallback(async (force = false, knownVersion?: string) => {
+    const scope = isAdmin ? "admin" : "public";
+    // Switching between the storefront and the admin panel swaps which catalogue is in memory.
+    // Hide the old one (seed data, or the admin copy with drafts) until the new one has arrived.
+    if (loadedScope.current !== scope) {
+      loadedScope.current = scope;
+      setReady(false);
+    }
     const seq = ++loadSeq.current;
     try {
-      // The public catalogue is allowed to be served from the CDN/browser cache (see /api/store).
-      // A forced read adds a one-off query string so a just-saved order or owner edit is not masked
-      // by a cached copy. Admin data always bypasses caches so the owner sees their own writes.
-      const url = isAdmin
-        ? "/api/admin/store?scope=catalogue"
-        : force
-          ? `/api/store?refresh=${Date.now()}`
-          : "/api/store";
+      // The public catalogue is addressed by its state version, so a cached copy can never be
+      // older than the version the visitor just asked about: every owner save bumps the version
+      // and therefore the URL. This removes the stale "saved but not visible" window the plain
+      // /api/store CDN cache used to have. Admin data always bypasses caches.
+      let url: string;
+      if (isAdmin) {
+        url = "/api/admin/store?scope=catalogue";
+      } else {
+        const version = knownVersion ?? (await readPublicVersion());
+        if (version) versionRef.current = version;
+        url = version
+          ? `/api/store?v=${encodeURIComponent(version)}`
+          : force
+            ? `/api/store?refresh=${Date.now()}`
+            : "/api/store";
+      }
       const response = await fetch(url, isAdmin ? { cache: "no-store" } : undefined);
       if (!response.ok) {
         if (isAdmin && response.status === 401) {
@@ -65,7 +92,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const next = await response.json() as RiwaData;
       // A newer load has started; ignore this older response so it cannot restore a stale catalogue.
       if (seq !== loadSeq.current) return;
-      if (!isAdmin) {
+      if (!isAdmin && !versionRef.current) {
         const match = /store-(\d+)/.exec(response.headers.get("etag") ?? "");
         if (match) versionRef.current = match[1];
       }
@@ -78,7 +105,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } finally {
       if (seq === loadSeq.current) setReady(true);
     }
-  }, [isAdmin]);
+  }, [isAdmin, readPublicVersion]);
 
   /* Guest state lives in localStorage, which only exists in the browser. Reading it after mount is
      deliberate: the server renders an empty cart and the browser then hydrates the saved one. */
@@ -111,7 +138,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const response = await fetch("/api/store/version", { cache: "no-store" });
       if (!response.ok) { void loadStore(); return; }
       const { version } = await response.json() as { version?: string | null };
-      if (!version || version !== versionRef.current) void loadStore(true);
+      if (!version) { void loadStore(true); return; }
+      if (version !== versionRef.current) void loadStore(true, version);
     } catch {
       // Offline or blocked request: keep the catalogue already on screen.
     }
@@ -184,26 +212,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     guest.setOrderNote(next);
   }, []);
 
-  const update: StoreCtx["update"] = useCallback(async (key, value) => {
-    try {
-      const response = await fetch("/api/admin/store", {
-        method: "PUT", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ key, value }),
-      });
-      const result = await response.json().catch(() => null) as { error?: string } | null;
-      if (response.status === 401) {
-        window.dispatchEvent(new Event("riwa-admin-unauthorized"));
-        throw new Error("Your session expired. Please sign in again.");
+  // Saves run one after another. Two quick edits used to race: the slower response could arrive last
+  // and write its older copy of the catalogue, which looked like "the change was not saved".
+  const saveChain = useRef<Promise<unknown>>(Promise.resolve());
+  const update: StoreCtx["update"] = useCallback((key, value) => {
+    const task = saveChain.current.then(async () => {
+      try {
+        const response = await fetch("/api/admin/store", {
+          method: "PUT", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ key, value }),
+        });
+        const result = await response.json().catch(() => null) as { error?: string } | null;
+        if (response.status === 401) {
+          window.dispatchEvent(new Event("riwa-admin-unauthorized"));
+          throw new Error("Your session expired. Please sign in again.");
+        }
+        if (!response.ok) throw new Error(result?.error || `Could not save changes (HTTP ${response.status}).`);
+        const next = { ...dataRef.current, [key]: value } as RiwaData;
+        dataRef.current = next;
+        setData(next);
+        return true;
+      } catch (error) {
+        toast(error instanceof Error ? error.message : "Could not save changes.");
+        return false;
       }
-      if (!response.ok) throw new Error(result?.error || `Could not save changes (HTTP ${response.status}).`);
-      const next = { ...dataRef.current, [key]: value } as RiwaData;
-      dataRef.current = next;
-      setData(next);
-      return true;
-    } catch (error) {
-      toast(error instanceof Error ? error.message : "Could not save changes.");
-      return false;
-    }
+    });
+    saveChain.current = task.then(() => undefined, () => undefined);
+    return task;
   }, [toast]);
 
   const placeOrder: StoreCtx["placeOrder"] = useCallback(async (input) => {
@@ -245,6 +280,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const quickProduct = quick ? data.products.find((product) => product.id === quick.id) ?? null : null;
 
+  // The initial state is the design seed. Rendering it would flash demo products and photos before
+  // the real catalogue arrives, so the storefront waits for the first read (the admin panel already
+  // gates each screen on `ready`). Reaching here without data would mean showing the wrong shop.
+  if (!isAdmin && !ready) return <StoreBoot />;
+
   return (
     <StoreContext.Provider value={value}>
       {children}
@@ -259,5 +299,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         )}
       </div>
     </StoreContext.Provider>
+  );
+}
+
+/** Neutral first paint for the storefront: no demo products, no placeholder photos, no layout jump. */
+function StoreBoot() {
+  return (
+    <div role="status" aria-busy="true" aria-label="Loading store" className="min-h-screen bg-cream">
+      <div className="container-x py-6">
+        <div className="h-7 w-24 animate-pulse rounded-full bg-sand" />
+        <div className="mt-6 h-[46vw] max-h-[420px] min-h-56 animate-pulse rounded-card bg-sand" />
+        <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-card bg-sand" />)}
+        </div>
+      </div>
+    </div>
   );
 }
