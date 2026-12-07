@@ -18,6 +18,10 @@ export async function GET(request: Request) {
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof AdminInputError) return NextResponse.json({ error: error.message }, { status: 400 });
-    return NextResponse.json({ error: "Analytics are temporarily unavailable." }, { status: 503 });
+    // Show the real reason (the Owner is the only caller) instead of hiding every failure behind a
+    // generic message that made the dashboard impossible to diagnose. The server log keeps the stack.
+    console.error("RIWA analytics failed:", error);
+    const message = error instanceof Error ? error.message : "Analytics are temporarily unavailable.";
+    return NextResponse.json({ error: `Dashboard data could not be loaded: ${message}` }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }

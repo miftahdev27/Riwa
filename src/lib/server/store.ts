@@ -37,10 +37,23 @@ export function unpackPayload<T>(payload: string): T {
 }
 
 let tableReady: Promise<void> | null = null;
+
+/** Cheap probe: when the schema already exists, a cold start skips the DDL and migration statements below. */
+async function schemaExists(pool: ReturnType<typeof getPool>): Promise<boolean> {
+  try {
+    await pool.query("SELECT 1 FROM riwa_store_state WHERE id = 'main'");
+    await pool.query("SELECT 1 FROM riwa_orders LIMIT 1");
+    await pool.query("SELECT 1 FROM riwa_seed_migrations LIMIT 1");
+    return true;
+  } catch { return false; }
+}
+
 export async function ensureTable() {
   if (!tableReady) {
     tableReady = (async () => {
       const pool = getPool();
+      // Setup used to run on every cold start, which cost ~1.8 s before the first admin request.
+      if (await schemaExists(pool)) return;
       await pool.query(STATE_TABLE_SQL);
       await pool.query(ORDERS_TABLE_SQL);
       // Queryable order summary. Additive only: the gzipped payload stays the source of truth.

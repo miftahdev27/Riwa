@@ -55,7 +55,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           : "/api/store";
       const response = await fetch(url, isAdmin ? { cache: "no-store" } : undefined);
       if (!response.ok) {
-        if (isAdmin && response.status === 401) return;
+        if (isAdmin && response.status === 401) {
+          // The owner cookie expired: let the admin shell show the sign-in form instead of a stuck page.
+          window.dispatchEvent(new Event("riwa-admin-unauthorized"));
+          return;
+        }
         throw new Error((await response.json().catch(() => ({}))).error || "Store data could not be loaded.");
       }
       const next = await response.json() as RiwaData;
@@ -186,8 +190,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         method: "PUT", headers: { "content-type": "application/json" },
         body: JSON.stringify({ key, value }),
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Could not save changes.");
+      const result = await response.json().catch(() => null) as { error?: string } | null;
+      if (response.status === 401) {
+        window.dispatchEvent(new Event("riwa-admin-unauthorized"));
+        throw new Error("Your session expired. Please sign in again.");
+      }
+      if (!response.ok) throw new Error(result?.error || `Could not save changes (HTTP ${response.status}).`);
       const next = { ...dataRef.current, [key]: value } as RiwaData;
       dataRef.current = next;
       setData(next);

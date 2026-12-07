@@ -1,7 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 const COOKIE = "riwa_owner_session";
-const SESSION_MS = 12 * 60 * 60 * 1000;
+// The admin panel is used on the Owner's own devices, so a session lasts 30 days instead of
+// expiring mid-work every 12 hours (which used to leave the dashboard and reports on a 401).
+const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 
 function safeEqual(a: string, b: string): boolean {
   const aa = Buffer.from(a);
@@ -51,5 +53,13 @@ export function ownerCookie(token: string, maxAge = SESSION_MS / 1000): string {
 export function sameOriginRequest(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return false;
-  try { return new URL(origin).origin === new URL(request.url).origin; } catch { return false; }
+  try {
+    const originUrl = new URL(origin);
+    if (originUrl.origin === new URL(request.url).origin) return true;
+    // Behind a proxy or custom domain the request URL can carry an internal host, so compare the
+    // forwarded/host header too. Without this, valid admin writes were rejected with a 403.
+    const forwarded = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const host = forwarded || request.headers.get("host");
+    return !!host && originUrl.host === host;
+  } catch { return false; }
 }

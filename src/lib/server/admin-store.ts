@@ -349,11 +349,11 @@ export async function readAdminAnalytics(options: {
   const where = range ? `WHERE 1 = 1${range}` : "";
   const pool = getPool();
 
-  const [totals, statusRows, customerRows, topRows, growthRows, catalogue] = await Promise.all([
+  const [totals, statusRows, customerRows, topRows, growthRows, catalogue, itemRows] = await Promise.all([
     pool.query<{ orders: string; live: string; revenue: string }>(
       `SELECT count(*)::text AS orders,
          count(*) FILTER (WHERE o.summary->>'status' <> 'cancelled')::text AS live,
-         COALESCE(sum((o.summary->>'total')::bigint) FILTER (WHERE o.summary->>'status' <> 'cancelled'), 0)::text AS revenue
+         COALESCE(sum((o.summary->>'total')::numeric) FILTER (WHERE o.summary->>'status' <> 'cancelled'), 0)::text AS revenue
        FROM riwa_orders o ${where}`,
       params,
     ),
@@ -369,7 +369,7 @@ export async function readAdminAnalytics(options: {
     pool.query<{ product_id: string; qty: string; revenue: string }>(
       `SELECT item->>'productId' AS product_id,
          COALESCE(sum((item->>'qty')::int), 0)::text AS qty,
-         COALESCE(sum((item->>'qty')::int * (item->>'unitPrice')::bigint), 0)::text AS revenue
+         COALESCE(sum((item->>'qty')::int * (item->>'unitPrice')::numeric), 0)::text AS revenue
        FROM riwa_orders o
        CROSS JOIN LATERAL jsonb_array_elements(o.summary->'items') AS item
        ${where ? `${where} AND` : "WHERE"} o.summary->>'status' <> 'cancelled'
@@ -384,10 +384,20 @@ export async function readAdminAnalytics(options: {
        FROM firsts GROUP BY 1 ORDER BY 1`,
     ),
     readCatalogueForAnalytics(),
+    pool.query<{ category_id: string; qty: string; revenue: string }>(
+      `SELECT item->>'categoryId' AS category_id,
+         COALESCE(sum((item->>'qty')::int), 0)::text AS qty,
+         COALESCE(sum((item->>'qty')::int * (item->>'unitPrice')::numeric), 0)::text AS revenue
+       FROM riwa_orders o
+       CROSS JOIN LATERAL jsonb_array_elements(o.summary->'items') AS item
+       ${where ? `${where} AND` : "WHERE"} o.summary->>'status' <> 'cancelled'
+       GROUP BY 1 ORDER BY 3 DESC`,
+      params,
+    ),
   ]);
 
   const live = Number(totals.rows[0]?.live ?? 0);
-  const revenue = Number(totals.rows[0]?.revenue ?? 0);
+  const revenue = Math.round(Number(totals.rows[0]?.revenue ?? 0));
   const byStatus = Object.fromEntries(STATUSES.map((status) => [status, 0])) as Record<OrderStatus, number>;
   for (const row of statusRows.rows) {
     if (STATUSES.includes(row.status as OrderStatus)) byStatus[row.status as OrderStatus] = Number(row.count);
@@ -395,16 +405,6 @@ export async function readAdminAnalytics(options: {
 
   const titles = new Map(catalogue.products.map((product) => [product.id, product.title]));
   const categoryNames = new Map(catalogue.categories.map((category) => [category.id, category.name]));
-  const itemRows = await pool.query<{ category_id: string; qty: string; revenue: string }>(
-    `SELECT item->>'categoryId' AS category_id,
-       COALESCE(sum((item->>'qty')::int), 0)::text AS qty,
-       COALESCE(sum((item->>'qty')::int * (item->>'unitPrice')::bigint), 0)::text AS revenue
-     FROM riwa_orders o
-     CROSS JOIN LATERAL jsonb_array_elements(o.summary->'items') AS item
-     ${where ? `${where} AND` : "WHERE"} o.summary->>'status' <> 'cancelled'
-     GROUP BY 1 ORDER BY 3 DESC`,
-    params,
-  );
 
   const growth = growthFromRows(growthRows.rows);
   const [day, week, month] = await Promise.all([

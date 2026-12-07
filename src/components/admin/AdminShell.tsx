@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { MenuIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
+import { jsonBody, requestError } from "./ui";
 
 const NAV: { group: string; items: { href: string; label: string }[] }[] = [
   { group: "Overview", items: [{ href: "/admin", label: "Dashboard" }, { href: "/admin/reports", label: "Reports" }] },
@@ -41,18 +42,26 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    fetch("/api/admin/auth", { cache: "no-store" }).then((response) => response.json()).then((body: { authenticated?: boolean }) => {
-      setState(body.authenticated ? "in" : "out");
-      if (body.authenticated) window.dispatchEvent(new Event("riwa-store-refresh"));
+    fetch("/api/admin/auth", { cache: "no-store" }).then((response) => jsonBody<{ authenticated?: boolean }>(response)).then((body) => {
+      setState(body?.authenticated ? "in" : "out");
+      if (body?.authenticated) window.dispatchEvent(new Event("riwa-store-refresh"));
     }).catch(() => setState("out"));
+  }, []);
+
+  // Any admin request that comes back 401 sends the Owner back to this sign-in form instead of
+  // leaving the dashboard stuck on a "session required" error until a manual reload.
+  useEffect(() => {
+    const expired = () => setState("out");
+    window.addEventListener("riwa-admin-unauthorized", expired);
+    return () => window.removeEventListener("riwa-admin-unauthorized", expired);
   }, []);
 
   async function signIn(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError("");
     try {
       const response = await fetch("/api/admin/auth", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, password }) });
-      const body = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(body.error || "Could not sign in.");
+      const body = await jsonBody<{ error?: string }>(response);
+      if (!response.ok) throw new Error(requestError(response, body, "Could not sign in"));
       setPassword(""); setState("in"); window.dispatchEvent(new Event("riwa-store-refresh"));
     } catch (e) { setError(e instanceof Error ? e.message : "Could not sign in."); }
     finally { setBusy(false); }

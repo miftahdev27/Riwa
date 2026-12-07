@@ -225,8 +225,8 @@ function Editor({ initial, isNew }: { initial: Product; isNew: boolean }) {
                   <tbody className="divide-y divide-sand">{p.variants.map((v) => (
                     <tr key={v.id}><td className="py-2 pr-2">{variantLabel(p, v, data.attributes).replace(/[A-Za-z ]+: /g, "")}</td>
                       <td className="pr-2"><input aria-label="Variant SKU" className="input !min-h-9" value={v.sku} onChange={(e) => patchVariant(v.id, { sku: e.target.value })} /></td>
-                      <td className="pr-2"><input aria-label="Price override" type="number" min={0} className="input !min-h-9 w-24" placeholder={String(p.price)} value={v.price ?? ""} onChange={(e) => patchVariant(v.id, { price: e.target.value === "" ? null : Math.round(Number(e.target.value)) })} /></td>
-                      <td className="pr-2"><input aria-label="Stock" type="number" min={0} className="input !min-h-9 w-20" value={v.stock} onChange={(e) => patchVariant(v.id, { stock: Math.max(0, Math.round(Number(e.target.value) || 0)) })} /></td>
+                      <td className="pr-2"><input aria-label="Price override" type="number" min={0} className="input !min-h-9 w-24" placeholder={String(p.price)} value={v.price ?? ""} onFocus={(e) => e.currentTarget.select()} onChange={(e) => { const text = e.target.value.replace(/^0+(?=\d)/, ""); patchVariant(v.id, { price: text === "" ? null : Math.round(Number(text)) }); }} /></td>
+                      <td className="pr-2"><input aria-label="Stock" type="number" min={0} className="input !min-h-9 w-20" value={v.stock} onFocus={(e) => e.currentTarget.select()} onChange={(e) => patchVariant(v.id, { stock: Math.max(0, Math.round(Number(e.target.value.replace(/^0+(?=\d)/, "")) || 0)) })} /></td>
                       <td className="pr-2"><select aria-label="Variant image" className="input !min-h-9" value={v.image ?? ""} onChange={(e) => patchVariant(v.id, { image: e.target.value || null })}><option value="">Default</option>{p.images.map((im, i) => <option key={im.id} value={im.url}>Image {i + 1}</option>)}</select></td>
                       <td><input type="checkbox" aria-label="Active" className="size-4" checked={v.active} onChange={(e) => patchVariant(v.id, { active: e.target.checked })} /></td>
                       <td><button className="btn btn-danger btn-sm" onClick={() => set("variants", p.variants.filter((x) => x.id !== v.id))}>Delete</button></td></tr>))}</tbody></table>
@@ -249,7 +249,7 @@ function Editor({ initial, isNew }: { initial: Product; isNew: boolean }) {
             <div className="space-y-4">
               <NumberField label={`Price (${data.settings.currencySymbol})`} value={p.price} onChange={(v) => set("price", v ?? 0)} error={errors.price} hint={hasVars ? "Default price. Variants can override it." : undefined} />
               <NumberField label="Compare-at price" value={p.compareAtPrice} onChange={(v) => set("compareAtPrice", v)} error={errors.compareAtPrice} hint="Optional original price, shown struck through." />
-              <Field label="Stock" hint={hasVars ? "Stock is managed per variant." : undefined}><input className="input" type="number" min={0} disabled={hasVars} value={hasVars ? totalStock(p) : p.stock} onChange={(e) => set("stock", Math.max(0, Math.round(Number(e.target.value) || 0)))} /></Field>
+              <Field label="Stock" hint={hasVars ? "Stock is managed per variant." : undefined}><input className="input" type="number" min={0} disabled={hasVars} value={hasVars ? totalStock(p) : p.stock} onFocus={(e) => e.currentTarget.select()} onChange={(e) => set("stock", Math.max(0, Math.round(Number(e.target.value.replace(/^0+(?=\d)/, "")) || 0)))} /></Field>
             </div>
           </Panel>
         </div>

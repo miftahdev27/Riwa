@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useStore } from "@/state/context";
 import type { MediaItem } from "@/lib/types";
 import { Modal } from "@/components/ui/Modal";
@@ -8,13 +8,56 @@ import { Img } from "@/components/ui/Img";
 export const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9\u0980-\u09FF]+/g, "-").replace(/(^-|-$)/g, "");
 export const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
+/** Reads a JSON body even when a proxy answered with plain text (e.g. "413 Request Entity Too Large"). */
+export async function jsonBody<T>(response: Response): Promise<T | null> {
+  try { return await response.json() as T; } catch { return null; }
+}
+
+/** Tells the admin shell that the owner cookie is gone, so the sign-in form is shown again. */
+export function notifyOwnerSignedOut() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("riwa-admin-unauthorized"));
+}
+
+/** Turns a failed admin response into a readable message instead of a JSON parse error. */
+export function requestError(response: Response, payload: { error?: string } | null, fallback = "Request failed"): string {
+  if (payload?.error) return payload.error;
+  if (response.status === 401) { notifyOwnerSignedOut(); return "Your session expired. Please sign in again."; }
+  if (response.status === 403) return "The server blocked this request. Reload the admin page and try again.";
+  if (response.status === 413) return "That file is too large for the server. Try a smaller image.";
+  if (response.status === 502 || response.status === 504) return "The server took too long to answer. Please try again.";
+  return `${fallback} (HTTP ${response.status}).`;
+}
+
+const UPLOAD_MAX_EDGE = 1800;
+const UPLOAD_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+/** Shrinks and re-encodes large photos in the browser, so uploads stay small and fast. */
+async function shrinkImage(file: File): Promise<File> {
+  if (!UPLOAD_TYPES.has(file.type) || file.size < 350_000) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, UPLOAD_MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) { bitmap.close(); return file; }
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.86));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.webp`, { type: "image/webp" });
+  } catch { return file; }
+}
+
 /** Uploads one image to the configured bucket and returns its public URL. Shared by the media library and every image picker. */
-export async function uploadMediaFile(file: File): Promise<{ url: string; name: string }> {
+export async function uploadMediaFile(file: File, onProgress?: (label: string) => void): Promise<{ url: string; name: string }> {
   const form = new FormData();
-  form.set("file", file);
+  form.set("file", await shrinkImage(file));
+  onProgress?.("Uploading…");
   const response = await fetch("/api/admin/media", { method: "POST", body: form });
-  const result = await response.json().catch(() => ({})) as { url?: string; error?: string };
-  if (!response.ok || !result.url) throw new Error(result.error || "Upload failed.");
+  const result = await jsonBody<{ url?: string; error?: string }>(response);
+  if (!response.ok || !result?.url) throw new Error(requestError(response, result, "Upload failed"));
   return { url: result.url, name: file.name.replace(/\.[^.]+$/, "") };
 }
 
@@ -48,7 +91,46 @@ export function TextField({ label, value, onChange, hint, error, type = "text", 
 }
 export function NumberField({ label, value, onChange, hint, error, min = 0, disabled }: { label: string; value: number | null; onChange: (v: number | null) => void; hint?: string; error?: string; min?: number; disabled?: boolean }) {
   const id = useId();
-  return (<Field label={label} hint={hint} error={error} id={id}><input id={id} type="number" inputMode="numeric" min={min} className="input" value={value ?? ""} disabled={disabled} aria-invalid={!!error} onChange={(e) => onChange(e.target.value === "" ? null : Math.round(Number(e.target.value)))} /></Field>);
+  // The field keeps its own text while the Owner types. Binding the raw number back on every
+  // keystroke is what turned a default 0 into "05" as soon as a price was entered.
+  const [raw, setRaw] = useState(value == null ? "" : String(value));
+  const [seen, setSeen] = useState<number | null>(value);
+  const [editing, setEditing] = useState(false);
+  if (!editing && seen !== value && !(raw === "" && value === 0)) { setSeen(value); setRaw(value == null ? "" : String(value)); }
+  function change(text: string) {
+    const next = text.replace(/^0+(?=\d)/, "");
+    setRaw(next);
+    const parsed = next === "" ? null : Math.round(Number(next));
+    setSeen(parsed);
+    onChange(parsed !== null && Number.isFinite(parsed) ? parsed : null);
+  }
+  return (<Field label={label} hint={hint} error={error} id={id}><input id={id} type="number" inputMode="numeric" min={min} className="input" value={raw} disabled={disabled} aria-invalid={!!error} onFocus={(event) => { setEditing(true); event.currentTarget.select(); }} onBlur={() => setEditing(false)} onChange={(event) => change(event.target.value)} /></Field>);
+}
+/** A text field that saves once typing pauses (or on blur) instead of on every keystroke. */
+export function AutoSaveTextField({ label, value, onSave, hint, debounce = 800 }: { label: string; value: string; onSave: (v: string) => void; hint?: string; debounce?: number }) {
+  const id = useId();
+  const [draft, setDraft] = useState(value);
+  const [seen, setSeen] = useState(value);
+  const [editing, setEditing] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pending = useRef<string | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  if (!editing && seen !== value) { setSeen(value); setDraft(value); }
+  function flush() {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    const next = pending.current;
+    if (next === null) return;
+    pending.current = null;
+    setSeen(next);
+    if (next !== value) onSave(next);
+  }
+  function change(text: string) {
+    setDraft(text);
+    pending.current = text;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(flush, debounce);
+  }
+  return (<Field label={label} hint={hint} id={id}><input id={id} className="input" value={draft} onFocus={() => setEditing(true)} onChange={(event) => change(event.target.value)} onBlur={() => { flush(); setEditing(false); }} /></Field>);
 }
 export function TextArea({ label, value, onChange, hint, rows = 4 }: { label: string; value: string; onChange: (v: string) => void; hint?: string; rows?: number }) {
   const id = useId();

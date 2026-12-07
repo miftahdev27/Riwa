@@ -6,7 +6,7 @@ import { totalStock } from "@/lib/catalog";
 import { Img } from "@/components/ui/Img";
 import { Modal } from "@/components/ui/Modal";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
-import { Badge, DataTable, Field, ImageField, Loading, move, PageHeader, Panel, SelectField, slugify, TextArea, TextField, Toggle, uid } from "./ui";
+import { AutoSaveTextField, Badge, DataTable, Field, ImageField, Loading, move, PageHeader, Panel, SelectField, slugify, TextArea, TextField, Toggle, uid, uploadMediaFile } from "./ui";
 import { IconPicker } from "./IconPicker";
 
 /* ---------------------------------- Categories ---------------------------------- */
@@ -180,7 +180,8 @@ function Commit({ value, onCommit, label, className = "" }: { value: number | nu
   const [v, setV] = useState(value?.toString() ?? "");
   const [seen, setSeen] = useState(value);
   if (seen !== value) { setSeen(value); setV(value?.toString() ?? ""); }
-  return <input aria-label={label} type="number" min={0} className={`input !min-h-9 ${className}`} value={v} onChange={(e) => setV(e.target.value)} onBlur={() => onCommit(v === "" ? null : Math.max(0, Math.round(Number(v))))} />;
+  const change = (text: string) => setV(text.replace(/^0+(?=\d)/, ""));
+  return <input aria-label={label} type="number" min={0} className={`input !min-h-9 ${className}`} value={v} onFocus={(e) => e.currentTarget.select()} onChange={(e) => change(e.target.value)} onBlur={() => onCommit(v === "" ? null : Math.max(0, Math.round(Number(v))))} />;
 }
 
 export function VariantsStock() {
@@ -231,11 +232,8 @@ export function MediaLibrary() {
     const added: MediaItem[] = [];
     for (const file of Array.from(files)) {
       try {
-        const form = new FormData(); form.set("file", file);
-        const response = await fetch("/api/admin/media", { method: "POST", body: form });
-        const result = await response.json() as { url?: string; error?: string };
-        if (!response.ok || !result.url) throw new Error(result.error || "Upload failed.");
-        added.push({ id: uid("m"), url: result.url, alt: file.name.replace(/\.[^.]+$/, ""), folder: "uploads", tags: [] });
+        const uploaded = await uploadMediaFile(file);
+        added.push({ id: uid("m"), url: uploaded.url, alt: uploaded.name, folder: "uploads", tags: [] });
       } catch (error) { toast(error instanceof Error ? error.message : `${file.name} could not be uploaded.`); }
     }
     if (added.length) { await update("media", [...added, ...data.media]); toast(`${added.length} image(s) uploaded to media storage.`); }
@@ -245,11 +243,8 @@ export function MediaLibrary() {
     const file = files?.[0];
     if (!file || !replaceId) return;
     try {
-      const form = new FormData(); form.set("file", file);
-      const response = await fetch("/api/admin/media", { method: "POST", body: form });
-      const result = await response.json() as { url?: string; error?: string };
-      if (!response.ok || !result.url) throw new Error(result.error || "Upload failed.");
-      await patch(replaceId, { url: result.url });
+      const uploaded = await uploadMediaFile(file);
+      await patch(replaceId, { url: uploaded.url });
     } catch (error) { toast(error instanceof Error ? error.message : "Image could not be uploaded."); }
     setReplaceId(null);
     if (replaceRef.current) replaceRef.current.value = "";
@@ -267,8 +262,8 @@ export function MediaLibrary() {
             <li key={m.id} className="card overflow-hidden">
               <div className="relative aspect-square bg-sand"><Img src={m.url} alt={m.alt} sizes="300px" /></div>
               <div className="space-y-2 p-3">
-                <TextField label="Alt text" value={m.alt} onChange={(v) => patch(m.id, { alt: v })} />
-                <div className="grid grid-cols-2 gap-2"><TextField label="Folder" value={m.folder} onChange={(v) => patch(m.id, { folder: v })} /><TextField label="Tags" value={m.tags.join(", ")} onChange={(v) => patch(m.id, { tags: v.split(",").map((x) => x.trim()).filter(Boolean) })} /></div>
+                <AutoSaveTextField label="Alt text" value={m.alt} onSave={(v) => patch(m.id, { alt: v })} />
+                <div className="grid grid-cols-2 gap-2"><AutoSaveTextField label="Folder" value={m.folder} onSave={(v) => patch(m.id, { folder: v })} /><AutoSaveTextField label="Tags" value={m.tags.join(", ")} onSave={(v) => patch(m.id, { tags: v.split(",").map((x) => x.trim()).filter(Boolean) })} /></div>
                 <div className="flex flex-wrap gap-1.5">
                   <button className="btn btn-soft btn-sm" aria-label="Move earlier" disabled={i === 0} onClick={() => update("media", move(data.media, i, -1))}>←</button>
                   <button className="btn btn-soft btn-sm" aria-label="Move later" disabled={i === data.media.length - 1} onClick={() => update("media", move(data.media, i, 1))}>→</button>
