@@ -111,11 +111,11 @@ export function ProductCard({ product, priority, layout = "grid" }: { product: P
         <WishlistButton productId={product.id} title={product.title} className="absolute right-2 top-2 z-10 sm:right-2.5 sm:top-2.5" />
       </div>
       <div className="flex flex-1 flex-col pt-2.5">
-        <h3 className="line-clamp-2 min-w-0 font-sans text-[0.8rem] font-medium leading-[1.35] text-espresso sm:text-[0.9rem]">
+        <h3 className="line-clamp-2 min-h-[2.7em] min-w-0 font-sans text-[0.8rem] font-medium leading-[1.35] text-espresso sm:text-[0.9rem]">
           <Link href={`/product/${product.slug}`} className="hover:underline">{product.title}</Link>
         </h3>
         {lowStock && <p className="mt-1 text-[0.62rem] text-sale sm:text-xs">{t.common.lowStock(stock)}</p>}
-        <div className="flex flex-col gap-2 pt-2.5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div className="mt-auto flex flex-col gap-2 pt-2.5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
           <CardPrice product={product} />
           {addButton}
         </div>
