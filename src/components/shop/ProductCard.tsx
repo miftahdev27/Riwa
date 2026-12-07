@@ -115,7 +115,7 @@ export function ProductCard({ product, priority, layout = "grid" }: { product: P
           <Link href={`/product/${product.slug}`} className="hover:underline">{product.title}</Link>
         </h3>
         {lowStock && <p className="mt-1 text-[0.62rem] text-sale sm:text-xs">{t.common.lowStock(stock)}</p>}
-        <div className="mt-auto flex flex-col gap-2 pt-2.5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2 pt-2.5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
           <CardPrice product={product} />
           {addButton}
         </div>

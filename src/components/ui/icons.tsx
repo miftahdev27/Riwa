@@ -5,7 +5,7 @@ const base = (p: P) => ({ width: 22, height: 22, viewBox: "0 0 24 24", fill: "no
 
 export const SearchIcon = (p: P) => (<svg {...base(p)}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>);
 export const HeartIcon = ({ filled, ...p }: P & { filled?: boolean }) => (<svg {...base(p)} fill={filled ? "currentColor" : "none"}><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /></svg>);
-export const BagIcon = (p: P) => (<svg {...base(p)}><path d="M5 8h14l-1 12H6L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>);
+export const BagIcon = (p: P) => (<svg {...base(p)}><path d="M6.6 3.2 3.9 6.6v12.3a2.4 2.4 0 0 0 2.4 2.4h11.4a2.4 2.4 0 0 0 2.4-2.4V6.6l-2.7-3.4H6.6Z" /><path d="M3.9 6.6h16.2" /><path d="M15.6 10.6a3.6 3.6 0 0 1-7.2 0" /></svg>);
 export const UserIcon = (p: P) => (<svg {...base(p)}><circle cx="12" cy="8" r="3.6" /><path d="M5 20c.8-3.6 3.5-5.4 7-5.4s6.2 1.8 7 5.4" /></svg>);
 export const MenuIcon = (p: P) => (<svg {...base(p)}><path d="M4 7h16M4 12h16M4 17h16" /></svg>);
 export const CloseIcon = (p: P) => (<svg {...base(p)}><path d="m6 6 12 12M18 6 6 18" /></svg>);

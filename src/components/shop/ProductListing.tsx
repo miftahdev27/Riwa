@@ -153,6 +153,9 @@ function Inner({ mode, categorySlug }: ListingProps) {
     </label>
   );
 
+  // The plain "All products" heading only repeats what the page already is; on phones the space goes to the categories.
+  const genericTitle = mode === "search" && !f.q;
+
   const categoryNav = (
     <ul className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden" aria-label="Browse categories">
       {data.categories.filter((c) => c.visible && !c.parentId).map((c) => {
@@ -163,14 +166,29 @@ function Inner({ mode, categorySlug }: ListingProps) {
     </ul>
   );
 
+  const mobileToolbar = (
+    <div className="flex items-center justify-between gap-3 pb-2.5 lg:hidden">
+      <button type="button" className="btn btn-soft btn-sm" onClick={() => setDrawer(true)}><FilterIcon width={18} height={18} /> {t.listing.filters}{chips.length ? ` (${chips.length})` : ""}</button>
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 rounded-[8px] border border-beige bg-ivory p-1" role="group" aria-label="Product view">
+          <button type="button" aria-pressed={view === "grid"} aria-label={t.listing.viewGrid} onClick={() => setView("grid")} className={`grid size-8 place-items-center rounded-[6px] ${view === "grid" ? "bg-espresso text-cream" : "text-mocha"}`}><GridIcon /></button>
+          <button type="button" aria-pressed={view === "list"} aria-label={t.listing.viewList} onClick={() => setView("list")} className={`grid size-8 place-items-center rounded-[6px] ${view === "list" ? "bg-espresso text-cream" : "text-mocha"}`}><ListIcon /></button>
+        </div>
+        {sortControl()}
+      </div>
+    </div>
+  );
+
   return (
     <div className="container-x py-5 md:py-8">
-      {mode === "category" && <div className="mb-3 lg:hidden">{categoryNav}</div>}
+      {/* Phones put the filter/view/sort toolbar first and the category pills under it. */}
+      {mobileToolbar}
+      {mode === "category" && <div className="mt-3 lg:hidden">{categoryNav}</div>}
       <div className="hidden lg:block"><Breadcrumbs items={crumbs} /></div>
-      <header className={mode === "category" ? "mt-3 mb-5 hidden md:mb-6 lg:block" : "mt-3 mb-5 md:mb-6"}>
+      <header className={mode === "category" ? "mt-3 mb-5 hidden md:mb-6 lg:block" : genericTitle ? "lg:mt-3 lg:mb-6" : "mt-3 mb-5 md:mb-6"}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-[1.15rem] font-semibold leading-snug sm:text-2xl lg:text-[2.15rem] lg:leading-tight">{title}</h1>
+            <h1 className={`${genericTitle ? "sr-only lg:not-sr-only " : ""}text-[1.15rem] font-semibold leading-snug sm:text-2xl lg:text-[2.15rem] lg:leading-tight`}>{title}</h1>
           </div>
           <div className="hidden items-center gap-3 lg:flex">
             {sortControl()}
@@ -180,19 +198,8 @@ function Inner({ mode, categorySlug }: ListingProps) {
             </div>
           </div>
         </div>
-        {mode !== "category" && <div className="mt-4">{categoryNav}</div>}
+        {mode !== "category" && <div className={genericTitle ? "lg:mt-4" : "mt-4"}>{categoryNav}</div>}
       </header>
-
-      <div className="flex items-center justify-between gap-3 border-y border-sand py-2.5 lg:hidden">
-        <button type="button" className="btn btn-soft btn-sm" onClick={() => setDrawer(true)}><FilterIcon width={18} height={18} /> {t.listing.filters}{chips.length ? ` (${chips.length})` : ""}</button>
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-[8px] border border-beige bg-ivory p-1" role="group" aria-label="Product view">
-            <button type="button" aria-pressed={view === "grid"} aria-label={t.listing.viewGrid} onClick={() => setView("grid")} className={`grid size-8 place-items-center rounded-[6px] ${view === "grid" ? "bg-espresso text-cream" : "text-mocha"}`}><GridIcon /></button>
-            <button type="button" aria-pressed={view === "list"} aria-label={t.listing.viewList} onClick={() => setView("list")} className={`grid size-8 place-items-center rounded-[6px] ${view === "list" ? "bg-espresso text-cream" : "text-mocha"}`}><ListIcon /></button>
-          </div>
-          {sortControl()}
-        </div>
-      </div>
 
       {chips.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="Active filters">

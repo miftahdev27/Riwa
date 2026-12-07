@@ -25,10 +25,11 @@ function Heading({ s }: { s: HomeSection }) {
 function Hero({ s }: { s: HomeSection }) {
   return (
     <section aria-label={s.title} className="relative isolate overflow-hidden bg-espresso">
-      {/* The photo keeps its full 3:2 frame at every width; the copy sits on top of it, so no separate text block is added. */}
+      {/* The photo always fills its frame (cropping if needed) so no empty strip in a second colour shows around it.
+          The copy sits on top of it, so no separate text block is added. */}
       <div className={`relative w-full ${s.image ? "aspect-[3/2] lg:aspect-auto lg:min-h-[680px]" : "min-h-[300px]"}`}>
         {s.image && (
-          <Img src={s.image} alt="" sizes="100vw" priority fit="object-contain lg:object-cover" className="lg:object-[70%_30%]" />
+          <Img src={s.image} alt="" sizes="100vw" priority fit="object-cover" className="object-[60%_30%] lg:object-[70%_30%]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-espresso/90 via-espresso/30 to-transparent lg:bg-gradient-to-r lg:from-espresso/80 lg:via-espresso/20 lg:to-transparent" />
         <div className="absolute inset-0 flex items-end lg:items-center">

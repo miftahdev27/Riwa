@@ -13,8 +13,8 @@
   --color-ok: #4b6b45;
   --radius-card: 18px;
   --radius-ctl: 12px;
-  --font-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, "Noto Serif Bengali", "Kalpurush", serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "Nirmala UI", "Vrinda", sans-serif;
+  --font-display: var(--font-jakarta), "Iowan Old Style", "Palatino Linotype", Georgia, "Noto Serif Bengali", "Kalpurush", serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "Nirmala UI", "Vrinda", sans-serif;
 }
 
 html { scroll-behavior: smooth; }
