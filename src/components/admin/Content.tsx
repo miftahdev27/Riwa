@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useStore } from "@/state/context";
 import type { CmsPage, FooterGroup, HomeItem, HomeSection, HomeSectionType, NavItem } from "@/lib/types";
 import { Modal } from "@/components/ui/Modal";
-import { Badge, DataTable, ImageField, Loading, move, NumberField, PageHeader, Panel, SelectField, slugify, TextArea, TextField, Toggle, uid } from "./ui";
+import { Badge, DataTable, ImageField, Loading, move, NumberField, PageHeader, Panel, SaveActions, SelectField, slugify, TextArea, TextField, Toggle, uid } from "./ui";
 
 const TYPE_LABEL: Record<HomeSectionType, string> = {
   hero: "Hero campaign", tiles: "Seasonal / collection tiles", categories: "Featured categories", collection: "Curated product collection",
@@ -13,14 +13,28 @@ const TYPE_LABEL: Record<HomeSectionType, string> = {
 
 /* -------------------------------- Homepage builder -------------------------------- */
 export function HomepageBuilder() {
-  const { data, update, ready } = useStore();
+  const { data, update, ready, toast } = useStore();
+  const saved = data.homepage;
+  // Edits stay in a local draft so a whole page can be arranged first and written in one save.
+  const [draft, setDraft] = useState<HomeSection[] | null>(null);
   const [selId, setSelId] = useState("");
   const [addType, setAddType] = useState<HomeSectionType>("collection");
   const [pq, setPq] = useState("");
+  const [saving, setSaving] = useState(false);
   if (!ready) return <Loading />;
-  const sections = data.homepage;
+  const sections = draft ?? saved;
+  const dirty = draft !== null && JSON.stringify(draft) !== JSON.stringify(saved);
   const sel = sections.find((s) => s.id === selId) ?? sections[0];
-  const put = (next: HomeSection[]) => update("homepage", next);
+  const put = (next: HomeSection[]) => setDraft(next);
+  async function save() {
+    if (!draft || saving) return;
+    setSaving(true);
+    const ok = await update("homepage", draft);
+    setSaving(false);
+    if (!ok) return;
+    setDraft(null);
+    toast("Homepage changes saved");
+  }
   const patch = (p: Partial<HomeSection>) => sel && put(sections.map((s) => s.id === sel.id ? { ...s, ...p } : s));
   const setItem = (i: number, p: Partial<HomeItem>) => patch({ items: (sel.items ?? []).map((x, k) => k === i ? { ...x, ...p } : x) });
   const withCtas = sel && ["hero", "collection", "rail"].includes(sel.type);
@@ -38,7 +52,7 @@ export function HomepageBuilder() {
 
   return (
     <>
-      <PageHeader title="Homepage builder" subtitle="Add, reorder, hide and edit predefined blocks. Changes save immediately." actions={<Link href="/" target="_blank" className="btn btn-soft">Preview storefront ↗</Link>} />
+      <PageHeader title="Homepage builder" subtitle={dirty ? "You have unsaved changes. Press Save changes to publish them." : "Add, reorder, hide and edit predefined blocks, then save them all at once."} actions={<><Link href="/" target="_blank" className="btn btn-soft">Preview storefront ↗</Link><SaveActions dirty={dirty} saving={saving} onSave={save} onDiscard={() => { setDraft(null); toast("Unsaved changes discarded"); }} /></>} />
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
         <div className="space-y-4">
           <ol className="card divide-y divide-sand">{sections.map((s, i) => (
@@ -154,16 +168,30 @@ function NavList({ items, onChange, depth = 0 }: { items: NavItem[]; onChange: (
 }
 
 export function Navigation() {
-  const { data, update, ready } = useStore();
+  const { data, update, ready, toast } = useStore();
+  const savedNav = data.navigation;
+  const [draft, setDraft] = useState<typeof savedNav | null>(null);
+  const [saving, setSaving] = useState(false);
   if (!ready) return <Loading />;
-  const nav = data.navigation;
-  const setFooter = (g: FooterGroup[]) => update("navigation", { ...nav, footer: g });
+  const nav = draft ?? savedNav;
+  const dirty = draft !== null && JSON.stringify(draft) !== JSON.stringify(savedNav);
+  const setNav = (next: typeof savedNav) => setDraft(next);
+  const setFooter = (g: FooterGroup[]) => setNav({ ...nav, footer: g });
+  async function save() {
+    if (!draft || saving) return;
+    setSaving(true);
+    const ok = await update("navigation", draft);
+    setSaving(false);
+    if (!ok) return;
+    setDraft(null);
+    toast("Navigation saved");
+  }
   return (
     <>
-      <PageHeader title="Navigation & footer" subtitle="Menus, labels, URLs, order and visibility. Changes save immediately." />
+      <PageHeader title="Navigation & footer" subtitle={dirty ? "You have unsaved changes. Press Save changes to publish them." : "Menus, labels, URLs, order and visibility, saved together with one button."} actions={<SaveActions dirty={dirty} saving={saving} onSave={save} onDiscard={() => { setDraft(null); toast("Unsaved changes discarded"); }} />} />
       <div className="space-y-6">
-        <Panel title="Header menu" actions={<button className="btn btn-soft btn-sm" onClick={() => update("navigation", { ...nav, header: [...nav.header, { id: uid("n"), label: "New link", href: "/", visible: true }] })}>Add link</button>}>
-          <NavList items={nav.header} onChange={(h) => update("navigation", { ...nav, header: h })} />
+        <Panel title="Header menu" actions={<button className="btn btn-soft btn-sm" onClick={() => setNav({ ...nav, header: [...nav.header, { id: uid("n"), label: "New link", href: "/", visible: true }] })}>Add link</button>}>
+          <NavList items={nav.header} onChange={(h) => setNav({ ...nav, header: h })} />
         </Panel>
         <Panel title="Footer menus" actions={<button className="btn btn-soft btn-sm" onClick={() => setFooter([...nav.footer, { id: uid("f"), title: "New group", links: [] }])}>Add group</button>}>
           <div className="space-y-6">{nav.footer.map((g, gi) => (

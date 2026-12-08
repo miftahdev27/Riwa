@@ -70,6 +70,22 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   );
 }
 
+/**
+ * Top-of-page save controls for editors that keep a local draft (homepage builder, navigation).
+ * Nothing reaches the database until the owner presses Save changes.
+ */
+export function SaveActions({ dirty, saving, onSave, onDiscard, label = "Save changes" }: {
+  dirty: boolean; saving?: boolean; onSave: () => void; onDiscard?: () => void; label?: string;
+}) {
+  return (
+    <>
+      {dirty && <span className="self-center text-xs font-semibold text-sale">Unsaved changes</span>}
+      {onDiscard && <button type="button" className="btn btn-soft" disabled={!dirty || saving} onClick={onDiscard}>Discard</button>}
+      <button type="button" className="btn btn-primary" disabled={!dirty || saving} onClick={onSave}>{saving ? "Saving…" : label}</button>
+    </>
+  );
+}
+
 export function Panel({ title, children, actions, className = "" }: { title?: string; children: ReactNode; actions?: ReactNode; className?: string }) {
   return (
     <section className={`card p-5 ${className}`}>
